@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import os, shutil, sys, glob, imp
+import os, shutil, sys, glob
 
 CIMEROOT = os.environ.get("CIMEROOT")
 if CIMEROOT is None:
@@ -9,7 +9,7 @@ sys.path.append(os.path.join(CIMEROOT, "scripts", "Tools"))
 
 from standard_script_setup import *
 from CIME.case import Case
-from CIME.utils import expect, run_cmd
+from CIME.utils import expect, run_cmd, import_from_file
 from CIME.buildlib import parse_input
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ def _build_cice():
         cmd = os.path.join(os.path.join(srcroot,"components","cice","cime_config","buildcpp"))
         logger.info("     ...calling cice buildcpp to set build time options")
         try:
-            mod = imp.load_source("buildcpp", cmd)
+            mod = import_from_file("buildcpp", cmd)
             cice_cppdefs = mod.buildcpp(case)
         except:
             raise
@@ -41,7 +41,7 @@ def _build_cice():
         if not os.path.isfile(filepath_file):
             srcroot = case.get_value("SRCROOT")
             caseroot = case.get_value("CASEROOT")
-            paths = [os.path.join(caseroot,"SourceMods","src.cice"), 
+            paths = [os.path.join(caseroot,"SourceMods","src.cice"),
                      os.path.join(srcroot,"components","cice","src","drivers","cesm"),
                      os.path.join(srcroot,"components","cice","src","io_pio"),
                      os.path.join(srcroot,"components","cice","src","mpi"),
